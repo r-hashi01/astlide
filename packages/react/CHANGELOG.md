@@ -1,5 +1,12 @@
 # @astlide/react
 
+## 3.2.0
+
+### Patch Changes
+
+- Updated dependencies [[`34eee61`](https://github.com/r-hashi01/astlide/commit/34eee61157acde3cb4ba72c6639c43ae62ec94ba), [`8400ddf`](https://github.com/r-hashi01/astlide/commit/8400ddf4951f16a0da176f88e1b326a8d5fd6757)]:
+  - @astlide/core@3.2.0
+
 ## 3.1.1
 
 ### Patch Changes

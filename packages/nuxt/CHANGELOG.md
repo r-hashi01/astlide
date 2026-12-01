@@ -1,5 +1,17 @@
 # @astlide/nuxt
 
+## 3.2.0
+
+### Minor Changes
+
+- [#503](https://github.com/r-hashi01/astlide/pull/503) [`34eee61`](https://github.com/r-hashi01/astlide/commit/34eee61157acde3cb4ba72c6639c43ae62ec94ba) Thanks [@r-hashi01](https://github.com/r-hashi01)! - Add `lang` to a deck's `_config.json` (such as `"ja"`, `"ko"`, `"zh-CN"` or `"zh-TW"`). The deck's pages use it as `<html lang>` (`"en"` when it's not set). With a PowerPoint template as the theme, Japanese, Chinese and Korean text now uses the template's font for that language, in the browser and in the exported PPTX, when the template names fonts per language (as PowerPoint's own templates do).
+
+### Patch Changes
+
+- Updated dependencies [[`34eee61`](https://github.com/r-hashi01/astlide/commit/34eee61157acde3cb4ba72c6639c43ae62ec94ba), [`8400ddf`](https://github.com/r-hashi01/astlide/commit/8400ddf4951f16a0da176f88e1b326a8d5fd6757)]:
+  - @astlide/core@3.2.0
+  - @astlide/vue@3.2.0
+
 ## 3.1.1
 
 ### Patch Changes
