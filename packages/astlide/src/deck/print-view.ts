@@ -19,9 +19,25 @@
 export const themeName = (theme: string | undefined): string =>
 	(theme ?? "default").replace(/[^\w-]/g, "") || "default";
 
+/**
+ * A deck's `<html lang>`: its `_config.json` `lang` (a BCP 47 tag such as
+ * `"ja"` or `"zh-TW"`), else `"en"`. Anything that isn't a language tag
+ * gives `"en"`.
+ */
+export const deckLang = (lang: string | undefined): string =>
+	lang && /^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$/.test(lang) ? lang : "en";
+
 /** The `<html>` attributes of a print view. */
-export function printViewAttributes(config: { theme?: string }): Record<string, string> {
-	return { "data-theme": themeName(config.theme), "data-print": "", "data-astlide-all": "" };
+export function printViewAttributes(config: {
+	theme?: string;
+	lang?: string;
+}): Record<string, string> {
+	return {
+		lang: deckLang(config.lang),
+		"data-theme": themeName(config.theme),
+		"data-print": "",
+		"data-astlide-all": "",
+	};
 }
 
 /** What exporters read of a print view. */

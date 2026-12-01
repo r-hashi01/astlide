@@ -11,6 +11,7 @@ import { sanitizeHTML } from '@astlide/core/utils/sanitize';
 import { renderMarkdown } from '@astlide/core/utils/markdown';
 import { noNotesText, slideNeighbours, slideUrl } from '@astlide/core/runtime/page';
 import { basePath, trailingSlash, withBase } from '@astlide/core/utils/base-path';
+import { deckLang } from '@astlide/core/deck/print-view';
 
 // Vite defines injected by the astlide() integration
 declare const __ASTLIDE_CSP__: boolean | string;
@@ -39,6 +40,8 @@ import { notesIncluded } from '@astlide/core/utils/notes';
 interface Props {
   title: string;
   theme?: string;
+  /** The deck's language (`_config.json`'s `lang`), for `<html lang>`. */
+  lang?: string;
   currentSlide: number;
   totalSlides: number;
   deck: string;
@@ -64,7 +67,7 @@ interface Props {
   lastSlide?: number;
 }
 
-const { title, theme = 'default', currentSlide, totalSlides, deck, notes, transition = 'fade', context, outline = [], sourcePath, deckSources, ogImage } = Astro.props;
+const { title, theme = 'default', lang, currentSlide, totalSlides, deck, notes, transition = 'fade', context, outline = [], sourcePath, deckSources, ogImage } = Astro.props;
 // Share picture: a site path gets the base, and the site's origin when `site` is set (crawlers want absolute URLs).
 const shareImage = !ogImage
   ? undefined
@@ -96,7 +99,7 @@ const runtimeConfig = JSON.stringify({
 ---
 
 <!DOCTYPE html>
-<html lang="en" data-theme={theme} data-slide-transition={transition}>
+<html lang={deckLang(lang)} data-theme={theme} data-slide-transition={transition}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />

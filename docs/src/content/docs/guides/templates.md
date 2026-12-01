@@ -89,6 +89,17 @@ Astlide sets the theme variables from the template, so components and your own C
 
 The template's fonts must be available where the slides are viewed, as with any theme. Install them there, or embed them in the template with PowerPoint's "Embed fonts in the file" option.
 
+## Japanese, Chinese and Korean text
+
+Many templates, including PowerPoint's own, name a separate font for each language, for example Yu Gothic for Japanese. Set the deck's [`lang`](/reference/configuration/#deck-_configjson) so that Japanese, Chinese or Korean text uses the template's font for that language, in the browser and in the exported PPTX:
+
+```json
+// src/content/decks/q3-review/_config.json
+{ "title": "Q3 review", "theme": "brand", "lang": "ja" }
+```
+
+Use `"ja"` for Japanese, `"ko"` for Korean, `"zh-CN"` for Simplified Chinese and `"zh-TW"` or `"zh-HK"` for Traditional Chinese. Without `lang`, that text is shown in the system's default font. If the template sets one East Asian font for all languages, every deck uses that font, whatever its `lang`.
+
 ## From code
 
 `@astlide/core/pptx` reads a template without the integration:

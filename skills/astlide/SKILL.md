@@ -47,7 +47,7 @@ src/content/decks/q3-review/
 
 - Files sort by name; number them `01-`, `02-` … (renumber to insert, or use `02b-`).
 - `.md` (Markdown), `.mdx` (Markdown + components, no imports needed) and `.html` (rendered verbatim, inline `<style>` allowed) can be mixed.
-- `_config.json`: `title`, `author`, `date`, `theme` — themes: `default`, `dark`, `minimal`, `corporate`, `gradient`, `rose`, `forest`, or a template theme registered in `astro.config.mjs`.
+- `_config.json`: `title`, `author`, `date`, `theme`, `lang` (the deck's language, e.g. `"ja"`; default `"en"`) — themes: `default`, `dark`, `minimal`, `corporate`, `gradient`, `rose`, `forest`, or a template theme registered in `astro.config.mjs`.
 
 ## Slide frontmatter
 
@@ -86,7 +86,7 @@ Examples and components (`<Columns>`, `<Fragment>`, `<Fragments>`, `<CodeBlock>`
 astlide({ templates: { brand: "./templates/brand.pptx" } })   // .pptx, .potx or .thmx
 ```
 
-Then `"theme": "brand"` in `_config.json`. In each slide the **first heading goes into the layout's title placeholder** and the rest into its body placeholder. `cover`, `section`, `default`, `two-column` and `code` use the template's matching layouts; every template layout is also available by its id from `template_layouts` (e.g. `slideLayout: comparison`). In a two-content layout, `<Left>` / `<Right>` fill the two placeholders. Placeholders are fixed boxes, so long text overflows them — `check_deck` finds it.
+Then `"theme": "brand"` in `_config.json` (plus `"lang": "ja"` / `"ko"` / `"zh-CN"` / `"zh-TW"` for a deck in that language, so its text uses the template's font for it). In each slide the **first heading goes into the layout's title placeholder** and the rest into its body placeholder. `cover`, `section`, `default`, `two-column` and `code` use the template's matching layouts; every template layout is also available by its id from `template_layouts` (e.g. `slideLayout: comparison`). In a two-content layout, `<Left>` / `<Right>` fill the two placeholders. Placeholders are fixed boxes, so long text overflows them — `check_deck` finds it.
 
 ## Import a PowerPoint
 

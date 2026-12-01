@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 import PptxGenJS from "pptxgenjs";
 import { beforeAll, describe, expect, it } from "vitest";
+import { langEaFont } from "../src/engine/page-fonts";
+import { langSelector, scriptForLang } from "../src/pptx/import/fonts";
 import { type PptxTemplate, pptxToTemplate, templateCss } from "../src/pptx/template";
 
 /** A template as pptxgenjs writes one: untyped layouts, named like PowerPoint's. */
@@ -162,6 +164,115 @@ describe("templateCss", () => {
 		expect(css).toMatch(
 			/astlide-tpl-two-content>\.slide-content\{[^}]*flex-direction:row[^}]*gap:144px/,
 		);
+	});
+});
+
+/**
+ * The fixture with its theme's East Asian fonts changed: pptxgenjs writes
+ * Office's standard theme (as PowerPoint does): an empty `<a:ea>`, and a font
+ * per script (`Jpan` 游ゴシック Light / 游ゴシック, `Hans`, `Hant`, `Hang` …).
+ */
+async function withTheme(edit: (theme: string) => string): Promise<Buffer> {
+	const { readZip } = await import("../src/pptx/ooxml/zip");
+	const { ZipWriter } = await import("../src/pptx/ooxml/zip-writer");
+	const files = readZip(await fixture());
+	const zip = new ZipWriter();
+	for (const name of files.keys()) {
+		const data = files.get(name) as Buffer;
+		zip.add(name, name === "ppt/theme/theme1.xml" ? edit(data.toString("utf-8")) : data);
+	}
+	return zip.toBuffer();
+}
+
+describe("East Asian fonts by language", () => {
+	it("maps a language tag to the script PowerPoint picks its font by", () => {
+		expect(scriptForLang("ja")).toBe("Jpan");
+		expect(scriptForLang("ja-JP")).toBe("Jpan");
+		expect(scriptForLang("ko")).toBe("Hang");
+		for (const lang of ["zh", "zh-CN", "zh-Hans", "zh-SG"])
+			expect(scriptForLang(lang)).toBe("Hans");
+		for (const lang of ["zh-Hant", "zh-TW", "zh-HK", "zh-MO", "zh-Hant-HK", "ZH-tw"])
+			expect(scriptForLang(lang)).toBe("Hant");
+		for (const lang of ["en", "fr", "jav", undefined]) expect(scriptForLang(lang)).toBeUndefined();
+	});
+
+	it("selects the same languages in CSS", () => {
+		expect(langSelector("Jpan", "html")).toBe('html[lang|="ja" i]');
+		expect(langSelector("Hans")).toBe(
+			'[lang|="zh" i]:not([lang|="zh-Hant" i],[lang|="zh-TW" i],[lang|="zh-HK" i],[lang|="zh-MO" i])',
+		);
+	});
+
+	it("reads the theme's fonts per East Asian script", async () => {
+		const t = pptxToTemplate(await fixture());
+		expect(t.eaFonts).toEqual({
+			heading: undefined,
+			body: undefined,
+			headingScripts: {
+				Jpan: "游ゴシック Light",
+				Hang: "맑은 고딕",
+				Hans: "等线 Light",
+				Hant: "新細明體",
+			},
+			bodyScripts: { Jpan: "游ゴシック", Hang: "맑은 고딕", Hans: "等线", Hant: "新細明體" },
+		});
+	});
+
+	describe("a theme with an empty <a:ea> (Office's standard)", () => {
+		let css: string;
+		beforeAll(async () => {
+			css = templateCss(pptxToTemplate(await fixture()), "brand");
+		});
+		const page = (lang: string) =>
+			`<!doctype html><html lang="${lang}" data-theme="brand"><body></body></html>`;
+
+		it("takes the East Asian font from the page's language", () => {
+			expect(css).toContain(
+				'--font-heading:"Georgia", var(--astlide-ea-heading, system-ui), sans-serif',
+			);
+			expect(css).toContain(
+				'--font-body:"Helvetica", var(--astlide-ea-body, system-ui), sans-serif',
+			);
+			expect(css).toMatch(
+				/astlide-tpl-title-and-content>\.slide-content\{[^}]*font-family:"Helvetica", var\(--astlide-ea-body, system-ui\), sans-serif/,
+			);
+			expect(css).toContain(
+				'[data-theme="brand"][lang|="ja" i]{--astlide-ea-heading:"游ゴシック Light", system-ui;--astlide-ea-body:"游ゴシック", system-ui}',
+			);
+		});
+
+		it("resolves to the template's font for each language, as the export reads it", () => {
+			expect(langEaFont(page("ja"), css)).toBe("游ゴシック");
+			expect(langEaFont(page("ja-JP"), css)).toBe("游ゴシック");
+			expect(langEaFont(page("ko"), css)).toBe("맑은 고딕");
+			expect(langEaFont(page("zh-CN"), css)).toBe("等线");
+			expect(langEaFont(page("zh-TW"), css)).toBe("新細明體");
+			expect(langEaFont(page("en"), css)).toBeUndefined();
+			// Another theme's page.
+			expect(
+				langEaFont('<html lang="ja" data-theme="dark"><body></body></html>', css),
+			).toBeUndefined();
+		});
+	});
+
+	it("keeps the theme's own East Asian font for every language", async () => {
+		const t = pptxToTemplate(
+			await withTheme((xml) => xml.replaceAll('<a:ea typeface=""/>', '<a:ea typeface="Meiryo"/>')),
+		);
+		expect(t.eaFonts?.body).toBe("Meiryo");
+		const css = templateCss(t, "brand");
+		expect(css).toContain('--font-body:"Helvetica", "Meiryo", system-ui, sans-serif');
+		expect(css).not.toContain("--astlide-ea-");
+		expect(css).not.toContain("[lang|=");
+	});
+
+	it("keeps today's font stacks when the theme names no East Asian font", async () => {
+		const t = pptxToTemplate(
+			await withTheme((xml) => xml.replace(/<a:font script="[^"]*" typeface="[^"]*"\/>/g, "")),
+		);
+		const css = templateCss(t, "brand");
+		expect(css).toContain('--font-body:"Helvetica", system-ui, sans-serif');
+		expect(css).not.toContain("--astlide-ea-");
 	});
 });
 

@@ -80,7 +80,7 @@ If `astro dev` is already running for the project, pass `--base-url`. Otherwise 
 
 When a slide contains Japanese (or other East Asian) text, the PPTX export decides two things:
 
-- **The font PowerPoint shows.** The text is given an East Asian font: the first CJK font your CSS names, such as Noto Sans JP. If the CSS names none, it uses Yu Gothic, which comes with Office.
+- **The font PowerPoint shows.** The text is given an East Asian font. With a [PowerPoint template](/guides/templates/#japanese-chinese-and-korean-text) as the theme, that's the template's font for the deck's `lang`. Otherwise it's the first CJK font your CSS names, such as Noto Sans JP. If the CSS names none, it uses Yu Gothic, which comes with Office.
 - **Where lines break.** Text is measured with a Japanese font: the CJK font from your CSS if it was loaded, otherwise Noto Sans JP from Google Fonts. Lines then wrap close to where they do in the browser.
 
 To make the browser, the PDF and the PPTX look the same, load a Japanese web font with the `font` option and add it to your [custom theme](/guides/themes-and-plugins/#custom-theme):
