@@ -316,7 +316,7 @@ function fontFamily(face: string, ea?: EaFont): string {
 		return [latin, `var(${EA_FONT_VARS[ea.slot]}, system-ui)`, "sans-serif"]
 			.filter(Boolean)
 			.join(", ");
-	const second = ea && ea.name !== face ? quoted(ea.name) : undefined;
+	const second = ea && "name" in ea && ea.name !== face ? quoted(ea.name) : undefined;
 	return [latin, second, "system-ui", "sans-serif"].filter(Boolean).join(", ");
 }
 
