@@ -7,6 +7,10 @@
  */
 
 import { existsSync, readFileSync } from "node:fs";
+import type { Element } from "domhandler";
+import { parseDocument } from "htmlparser2";
+import { EA_FONT_VARS } from "../pptx/import/fonts";
+import { computeStyle, StyleSheets } from "./cascade";
 import { familiesIn, googleFontLinks, loadFontFaces, loadGoogleFonts, weightsIn } from "./fonts";
 import { FontRegistry, METRIC_COMPATIBLE } from "./text";
 
@@ -30,12 +34,43 @@ const EMOJI_FONTS = [
 /** A page's fonts, ready for {@link layoutPage}. */
 export interface PageFonts {
 	fonts: FontRegistry;
-	/** The East Asian font to name: the CSS's CJK family, else {@link DEFAULT_EA_FONT}. */
+	/**
+	 * The East Asian font to name: the template theme's font for the page's
+	 * language ({@link langEaFont}), else the CSS's CJK family, else
+	 * {@link DEFAULT_EA_FONT}.
+	 */
 	eaFont: string;
 	/** Families the page names that Google Fonts doesn't have (and that have no metric-compatible clone). */
 	missing: string[];
 	/** The page has East Asian text but no font to measure it with (Noto Sans JP unavailable). */
 	noCjkFont: boolean;
+}
+
+/**
+ * The East Asian font a PowerPoint template theme gives the page's language
+ * (`<html lang>`): the first family of the {@link EA_FONT_VARS} the page's
+ * CSS `css` sets on its `<html>` — the body's, else the heading's — as the
+ * browser resolves them. Undefined when the CSS sets none for that language.
+ */
+export function langEaFont(source: string, css: string): string | undefined {
+	if (!css.includes(EA_FONT_VARS.body) && !css.includes(EA_FONT_VARS.heading)) return undefined;
+	const html = parseDocument(source).children.find(
+		(c): c is Element => c.type === "tag" && c.name === "html",
+	);
+	if (!html) return undefined;
+	const vp = { width: 1920, height: 1080, media: "screen" as const };
+	const sheets = new StyleSheets(vp);
+	sheets.add(css);
+	const style = computeStyle(sheets.declared(html), { parent: null, rootFontSize: 16, vp });
+	for (const v of [EA_FONT_VARS.body, EA_FONT_VARS.heading]) {
+		const first = style
+			.get(v)
+			?.split(",")[0]
+			?.trim()
+			.replace(/^["']|["']$/g, "");
+		if (first) return first;
+	}
+	return undefined;
 }
 
 /** A Google Fonts family's regular face (downloaded into `cacheDir`), or null. */
@@ -84,7 +119,8 @@ export async function loadPageFonts(
 	});
 	const emoji = EMOJI_FONTS.find((f) => existsSync(f));
 	if (emoji) fonts.addFallback(emoji);
-	const eaFont = familiesIn(css).find((f) => CJK_FAMILY.test(f)) ?? DEFAULT_EA_FONT;
+	const eaFont =
+		langEaFont(source, css) ?? familiesIn(css).find((f) => CJK_FAMILY.test(f)) ?? DEFAULT_EA_FONT;
 	let noCjkFont = false;
 	if (CJK_TEXT.test(source)) {
 		const loaded = fonts.pick(`"${eaFont}"`, 400, false);

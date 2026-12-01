@@ -24,8 +24,9 @@ const loadPdfExport = () => import("@astlide/core/runtime/pdf-export");
 /** A slide page: `<DeckPage>` with Next's router, the presenter window from the URL. */
 export function NextDeckPage({
 	theme,
+	lang,
 	...props
-}: Omit<DeckPageProps, "navigate" | "presenter"> & { theme: string }) {
+}: Omit<DeckPageProps, "navigate" | "presenter"> & { theme: string; lang: string }) {
 	const router = useRouter();
 	const navigate = useCallback(
 		(url: string, { replace }: { replace: boolean }) =>
@@ -39,11 +40,12 @@ export function NextDeckPage({
 			new URLSearchParams(location.search).has("presenter") || window.name === "astlide-presenter",
 		);
 	}, []);
-	// The deck's theme on <html> (the page's script set it on the first load; this
-	// keeps it right after client-side navigation to another deck).
+	// The deck's theme and language on <html> (the page's script set them on the first
+	// load; this keeps them right after client-side navigation to another deck).
 	useEffect(() => {
 		document.documentElement.dataset.theme = theme;
-	}, [theme]);
+		document.documentElement.lang = lang;
+	}, [theme, lang]);
 	return (
 		<DeckPage
 			{...props}

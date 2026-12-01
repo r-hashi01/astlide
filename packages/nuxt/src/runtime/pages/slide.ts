@@ -1,7 +1,7 @@
 /** A slide page: `<DeckPage>` driven by Nuxt's router, the presenter window from the URL. */
 
 import { slidePage } from "@astlide/core/deck/pages";
-import { themeName } from "@astlide/core/deck/print-view";
+import { deckLang, themeName } from "@astlide/core/deck/print-view";
 import { slideUrl } from "@astlide/core/runtime/page";
 import { DeckPage, Slide } from "@astlide/vue";
 import { defineComponent, h, onMounted, ref } from "vue";
@@ -36,7 +36,7 @@ export default defineComponent({
 		const shareImage = image && !/^https?:\/\//i.test(image) ? `${base}${image}` : image;
 		useHead({
 			title,
-			htmlAttrs: { "data-theme": themeName(deck.config.theme) },
+			htmlAttrs: { "data-theme": themeName(deck.config.theme), lang: deckLang(deck.config.lang) },
 			meta: [
 				{ name: "description", content: slide.description ?? title },
 				{ name: "robots", content: "noindex, nofollow" },

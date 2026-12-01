@@ -70,7 +70,7 @@ SOURCE_DATE_EPOCH=1767225600 bunx astlide export my-talk --pptx
 | `--out-dir <dir>` | 書き出し先のフォルダー。相対パスはコマンドを実行したフォルダーから数えます。デフォルトはプロジェクトの `exports/` |
 | `-o, --output <path>` | 出力先のパスを直接指定する。相対パスはコマンドを実行したフォルダーから数えます。デッキ 1 つ・形式 1 つのときだけ使えます。PNG ではフォルダーを指定します |
 | `--no-build` | ビルドを省き、前回の書き出し用ビルドを使う。それがなければ `dist/` を使います。この場合、発表者ノートが入るのは `notes: "public"` でビルドしたときだけです |
-| `--base-url <url>` | PDF / PNG のみ。起動中の開発サーバーやプレビューサーバーから描画する。`base` まで含めて指定します（例: `http://localhost:4321/my-repo`） |
+| `--base-url <url>` | Astro のプロジェクトでは PDF / PNG のみ。起動中の開発サーバーやプレビューサーバーから描画する。`base` まで含めて指定します（例: `http://localhost:4321/my-repo`）。Astro のプロジェクトの外（[Next.js](/ja/frameworks/next/) や [Nuxt](/ja/frameworks/nuxt/) のサイト）では、PPTX も含めてすべての形式をこの URL のサイトから書き出します。PPTX は開発サーバーからは正しく書き出せないので、本番サーバーを起動してください |
 | `--width` / `--height` | PDF / PNG のみ。スライドのサイズ（px）。デフォルトは 1920×1080 |
 | `--cwd <dir>` | プロジェクトのルート。プロジェクトの外でコマンドを実行するときに指定します |
 
@@ -80,7 +80,7 @@ SOURCE_DATE_EPOCH=1767225600 bunx astlide export my-talk --pptx
 
 日本語を含むスライドを PPTX に書き出すときは、次の 2 点が自動で決まります。
 
-- **PowerPoint で表示するフォント**: テキストには東アジア言語用のフォントを設定します。CSS に CJK フォント（Noto Sans JP など）があれば、最初に指定されたものを使います。なければ Office に付属する游ゴシック（Yu Gothic）です。
+- **PowerPoint で表示するフォント**: テキストには東アジア言語用のフォントを設定します。[PowerPoint テンプレート](/ja/guides/templates/#日本語中国語韓国語のフォント)をテーマにしている場合は、デッキの `lang` に合わせてテンプレートが指定したフォントを使います。それ以外の場合は、CSS に CJK フォント（Noto Sans JP など）があれば最初に指定されたものを、なければ Office に付属する游ゴシック（Yu Gothic）を使います。
 - **改行の位置**: 文字の幅は日本語のフォントで測ります。CSS の CJK フォントが読み込まれていればそれを、なければ Google Fonts の Noto Sans JP を使います。そのため、折り返しの位置はブラウザでの表示とほぼ同じになります。
 
 ブラウザ、PDF、PPTX の見た目をそろえるには、`font` オプションで日本語の Web フォントを読み込み、[カスタムテーマ](/ja/guides/themes-and-plugins/#カスタムテーマ)のフォント指定に加えます。

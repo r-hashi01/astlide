@@ -70,7 +70,7 @@ The export build always includes speaker notes, whatever the [`notes` option](/g
 | `--out-dir <dir>` | Folder for the exports, relative to where you run the command. Default: `exports/` in the project |
 | `-o, --output <path>` | Exact output path, relative to where you run the command. Only for one deck in one format. For PNG this is a folder |
 | `--no-build` | Skip the build and reuse the last export build. Without one, `dist/` is used, which has speaker notes only if it was built with `notes: "public"` |
-| `--base-url <url>` | PDF / PNG: render from a dev or preview server you already run. Include the `base`, for example `http://localhost:4321/my-repo` |
+| `--base-url <url>` | In an Astro project, PDF / PNG only: render from a dev or preview server you already run. Include the `base`, for example `http://localhost:4321/my-repo`. Outside one (a [Next.js](/frameworks/next/) or [Nuxt](/frameworks/nuxt/) site), every format, PPTX included, comes from the site at this URL. Run its production server: PPTX can't be exported from a dev server |
 | `--width` / `--height` | PDF / PNG: slide size in pixels. Default: 1920×1080 |
 | `--cwd <dir>` | Project root, when you run the command from outside the project |
 
@@ -80,7 +80,7 @@ If `astro dev` is already running for the project, pass `--base-url`. Otherwise 
 
 When a slide contains Japanese (or other East Asian) text, the PPTX export decides two things:
 
-- **The font PowerPoint shows.** The text is given an East Asian font: the first CJK font your CSS names, such as Noto Sans JP. If the CSS names none, it uses Yu Gothic, which comes with Office.
+- **The font PowerPoint shows.** The text is given an East Asian font. With a [PowerPoint template](/guides/templates/#japanese-chinese-and-korean-text) as the theme, that's the template's font for the deck's `lang`. Otherwise it's the first CJK font your CSS names, such as Noto Sans JP. If the CSS names none, it uses Yu Gothic, which comes with Office.
 - **Where lines break.** Text is measured with a Japanese font: the CJK font from your CSS if it was loaded, otherwise Noto Sans JP from Google Fonts. Lines then wrap close to where they do in the browser.
 
 To make the browser, the PDF and the PPTX look the same, load a Japanese web font with the `font` option and add it to your [custom theme](/guides/themes-and-plugins/#custom-theme):

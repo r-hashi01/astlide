@@ -52,4 +52,28 @@ describe("loadPageFonts", () => {
 		expect(result.eaFont).toBe(DEFAULT_EA_FONT);
 		expect(result.noCjkFont).toBe(false);
 	});
+
+	it("names a template theme's East Asian font for the page's language", async () => {
+		// As templateCss writes it for a theme with fonts per script (and an empty <a:ea>).
+		writeFileSync(
+			join(dist, "tpl.css"),
+			'@font-face{font-family:"Test Sans";src:url(/fonts/test.ttf) format("truetype")}' +
+				'[data-theme="brand"]{--font-body:"Test Sans", var(--astlide-ea-body, system-ui), sans-serif}' +
+				'[data-theme="brand"][lang|="ja" i]{--astlide-ea-heading:"游ゴシック Light", system-ui;--astlide-ea-body:"游ゴシック", system-ui}' +
+				'[data-theme="brand"][lang|="ko" i]{--astlide-ea-body:"맑은 고딕", system-ui}' +
+				"body{font-family:var(--font-body)}",
+		);
+		const eaFont = async (lang: string) => {
+			const file = join(dist, `tpl-${lang}.html`);
+			writeFileSync(
+				file,
+				`<!doctype html><html lang="${lang}" data-theme="brand"><head><link rel="stylesheet" href="/tpl.css"></head><body><section class="slide"><p>Plain</p></section></body></html>`,
+			);
+			return (await loadPageFonts(file, pageCss(file, dist), dist, join(dist, "cache"))).eaFont;
+		};
+		expect(await eaFont("ja")).toBe("游ゴシック");
+		expect(await eaFont("ko")).toBe("맑은 고딕");
+		// No font for the language: as before.
+		expect(await eaFont("en")).toBe(DEFAULT_EA_FONT);
+	});
 });

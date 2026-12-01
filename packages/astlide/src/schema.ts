@@ -44,6 +44,19 @@ export const deckConfigSchema = z.object({
 	 */
 	theme: z.string().default("default"),
 	/**
+	 * The language the deck is written in, as a BCP 47 tag (`"ja"`, `"en"`,
+	 * `"zh-TW"`). The deck's pages set it as `<html lang>` (`"en"` when
+	 * omitted). With a PowerPoint template theme that names fonts per
+	 * language, Japanese, Chinese and Korean text is drawn — and exported to
+	 * PPTX — in the template's font for this language.
+	 */
+	lang: z
+		.string()
+		.regex(/^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$/, {
+			message: 'must be a language tag such as "en", "ja" or "zh-TW"',
+		})
+		.optional(),
+	/**
 	 * The picture shown when a link to the deck is shared (`og:image`,
 	 * `twitter:image`): an absolute URL, or a path from the site root such as
 	 * `/og/my-talk.png` (a file in `public/`).

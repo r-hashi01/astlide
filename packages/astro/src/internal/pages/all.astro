@@ -82,7 +82,7 @@ const rendered = await Promise.all(
 );
 ---
 <!DOCTYPE html>
-<html lang="en" {...printViewAttributes(deckConfig)}>
+<html {...printViewAttributes(deckConfig)}>
   <head>
     <meta charset="UTF-8" />
     {cspContent && <meta http-equiv="Content-Security-Policy" content={cspContent} data-astlide-csp={cspHashable(cspOption) || undefined} />}

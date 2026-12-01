@@ -232,7 +232,7 @@ export async function writePrintView(
 	const title = deck.config.title ?? deck.name;
 	// Diagrams are drawn before export (no client script), so the page is ready as written.
 	const page = `<!DOCTYPE html>
-<html lang="en"${attributes(printViewAttributes({ theme }))} data-diagrams-ready>
+<html${attributes(printViewAttributes({ theme, lang: deck.config.lang }))} data-diagrams-ready>
 <head>
 <meta charset="UTF-8" />
 <title>${escapeText(title)} — all slides</title>
