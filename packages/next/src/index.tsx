@@ -36,7 +36,12 @@
 import { join } from "node:path";
 import { type Deck, evaluateSlideMdx, readDecks, renderNotesHtml } from "@astlide/core/deck";
 import { printSlides, slidePage } from "@astlide/core/deck/pages";
-import { printViewAttributes, printViewMeta, themeName } from "@astlide/core/deck/print-view";
+import {
+	deckLang,
+	printViewAttributes,
+	printViewMeta,
+	themeName,
+} from "@astlide/core/deck/print-view";
 import { slideUrl } from "@astlide/core/runtime/page";
 import { slideTitle } from "@astlide/core/utils/slide-title";
 import { createMdxComponents, mdxComponents, Slide } from "@astlide/react";
@@ -138,11 +143,13 @@ export function createDeckRoutes(options: DeckRoutesOptions = {}) {
 		const { slide, number, totalSlides } = page;
 		const { html, node } = await content(slide);
 		const theme = deck.config.theme ?? "default";
+		const lang = deckLang(deck.config.lang);
 		return (
 			<>
-				{htmlAttributesScript({ "data-theme": themeName(theme) })}
+				{htmlAttributesScript({ "data-theme": themeName(theme), lang })}
 				<NextDeckPage
 					theme={theme}
+					lang={lang}
 					deck={deck.name}
 					slideNumber={number}
 					totalSlides={totalSlides}

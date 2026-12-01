@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+	deckLang,
 	printViewAttributes,
 	printViewMeta,
 	readPrintViewMeta,
@@ -9,11 +10,19 @@ import {
 describe("print view contract", () => {
 	it("marks <html> as the print view, in the deck's theme", () => {
 		expect(printViewAttributes({ theme: "dark" })).toEqual({
+			lang: "en",
 			"data-theme": "dark",
 			"data-print": "",
 			"data-astlide-all": "",
 		});
 		expect(printViewAttributes({})["data-theme"]).toBe("default");
+	});
+
+	it("sets the deck's language on <html>, English by default", () => {
+		expect(printViewAttributes({ lang: "ja" }).lang).toBe("ja");
+		expect(deckLang("zh-TW")).toBe("zh-TW");
+		expect(deckLang(undefined)).toBe("en");
+		expect(deckLang('ja"><script>')).toBe("en");
 	});
 
 	it("keeps theme names to safe characters", () => {

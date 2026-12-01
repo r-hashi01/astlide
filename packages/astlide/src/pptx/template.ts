@@ -9,7 +9,14 @@
 
 import { cssColor } from "./color";
 import type { PptxImportOptions } from "./import";
-import { resolveFont, safeFontName } from "./import/fonts";
+import {
+	EA_FONT_VARS,
+	EA_SCRIPT_LANGS,
+	langSelector,
+	resolveFont,
+	type ScriptFonts,
+	safeFontName,
+} from "./import/fonts";
 import { r2 } from "./import/html";
 import { type Placeholder, placeholderOf, sources, titleTypes } from "./import/placeholders";
 import {
@@ -63,6 +70,18 @@ export interface PptxTemplate {
 	/** The master's color map: background / text names (`bg1`, `tx1` …) → theme color names. */
 	colorMap?: Record<string, string>;
 	fonts: { heading?: string; body?: string };
+	/**
+	 * East Asian fonts: the theme's own (`heading` / `body`), else per script
+	 * (`Jpan`, `Hang`, `Hans`, `Hant`), which PowerPoint picks by the text's
+	 * language. {@link templateCss} picks a script's font by the page's
+	 * `<html lang>`.
+	 */
+	eaFonts?: {
+		heading?: string;
+		body?: string;
+		headingScripts: ScriptFonts;
+		bodyScripts: ScriptFonts;
+	};
 	/** The layouts, in the template's order. */
 	layouts: TemplateLayout[];
 	/** The master's background and artwork, for slides whose layout the template doesn't have. */
@@ -183,6 +202,12 @@ export function pptxToTemplate(data: Uint8Array, options: PptxImportOptions = {}
 		colors: first?.colors.theme ?? {},
 		colorMap: first?.colors.map,
 		fonts: { heading: first?.fonts.major, body: first?.fonts.minor },
+		eaFonts: {
+			heading: first?.fonts.majorEa,
+			body: first?.fonts.minorEa,
+			headingScripts: first?.fonts.majorScripts ?? {},
+			bodyScripts: first?.fonts.minorScripts ?? {},
+		},
 		layouts,
 		master,
 		aliases,
@@ -237,7 +262,11 @@ function regionOf(
 	const isTitle = titleTypes.has(ph.type);
 	const face =
 		resolveFont(props.font, ctx.fonts) ?? (isTitle ? ctx.fonts.major : ctx.fonts.minor) ?? "";
-	const ea = isTitle ? ctx.fonts.majorEa : ctx.fonts.minorEa;
+	const ea = eaOf(
+		isTitle ? "heading" : "body",
+		isTitle ? ctx.fonts.majorEa : ctx.fonts.minorEa,
+		isTitle ? ctx.fonts.majorScripts : ctx.fonts.minorScripts,
+	);
 	const lineHeight =
 		props.lnSpcPts !== undefined
 			? `${r2((props.lnSpcPts / 100) * ptPx)}px`
@@ -263,14 +292,55 @@ function regionOf(
 	};
 }
 
+/**
+ * The East Asian font of the theme's heading / body text: its own (`<a:ea>`),
+ * else, when it names fonts per script, the one for the page's language
+ * ({@link EA_FONT_VARS}, set by {@link templateCss}).
+ */
+type EaFont = { name: string } | { slot: keyof typeof EA_FONT_VARS } | undefined;
+
+function eaOf(slot: keyof typeof EA_FONT_VARS, ea?: string, scripts?: ScriptFonts): EaFont {
+	if (ea) return { name: ea };
+	return scripts && Object.keys(scripts).length ? { slot } : undefined;
+}
+
 /** A font-family list: the theme font, its East Asian font, then generic fallbacks. */
-function fontFamily(face: string, ea?: string): string {
+function fontFamily(face: string, ea?: EaFont): string {
 	// Names come from the template: only safe characters reach the CSS.
-	const names = [face, ea && ea !== face ? ea : undefined]
-		.map((f) => safeFontName(f))
-		.filter((f): f is string => !!f)
-		.map((f) => `"${f}"`);
-	return [...names, "system-ui", "sans-serif"].join(", ");
+	const quoted = (f: string | undefined) => {
+		const name = safeFontName(f);
+		return name ? `"${name}"` : undefined;
+	};
+	const latin = quoted(face);
+	if (ea && "slot" in ea)
+		return [latin, `var(${EA_FONT_VARS[ea.slot]}, system-ui)`, "sans-serif"]
+			.filter(Boolean)
+			.join(", ");
+	const second = ea && ea.name !== face ? quoted(ea.name) : undefined;
+	return [latin, second, "system-ui", "sans-serif"].filter(Boolean).join(", ");
+}
+
+/**
+ * Per page language, the theme's East Asian script fonts as
+ * {@link EA_FONT_VARS} on `<html>` (`[data-theme="…"][lang|="ja" i]`) — for the
+ * heading / body text whose theme font has no East Asian font of its own.
+ */
+function scriptFontCss(template: PptxTemplate, t: string): string {
+	const ea = template.eaFonts;
+	if (!ea) return "";
+	const decl = (slot: keyof typeof EA_FONT_VARS, own?: string, font?: string) => {
+		const name = own ? undefined : safeFontName(font);
+		return name ? `${EA_FONT_VARS[slot]}:"${name}", system-ui` : "";
+	};
+	let css = "";
+	for (const [script] of EA_SCRIPT_LANGS) {
+		const decls = [
+			decl("heading", ea.heading, ea.headingScripts[script]),
+			decl("body", ea.body, ea.bodyScripts[script]),
+		].filter(Boolean);
+		if (decls.length) css += `\n${langSelector(script, t)}{${decls.join(";")}}`;
+	}
+	return css;
 }
 
 /** Canvas size the regions are measured on. */
@@ -299,8 +369,12 @@ export function templateCss(template: PptxTemplate, theme: string): string {
 		`--color-secondary:${color(mapped("tx2", "dk2"), "#64748b")}`,
 		`--color-accent:${color("accent2", "#f59e0b")}`,
 		`--color-muted:${color(mapped("bg2", "lt2"), "#f1f5f9")}`,
-		template.fonts.heading ? `--font-heading:${fontFamily(template.fonts.heading)}` : "",
-		template.fonts.body ? `--font-body:${fontFamily(template.fonts.body)}` : "",
+		template.fonts.heading
+			? `--font-heading:${fontFamily(template.fonts.heading, eaOf("heading", template.eaFonts?.heading, template.eaFonts?.headingScripts))}`
+			: "",
+		template.fonts.body
+			? `--font-body:${fontFamily(template.fonts.body, eaOf("body", template.eaFonts?.body, template.eaFonts?.bodyScripts))}`
+			: "",
 		bodySize ? `--font-size-base:${bodySize}` : "",
 		titleSize ? `--font-size-h1:${titleSize}` : "",
 		// Headings inside the body scale with the body text.
@@ -312,6 +386,7 @@ export function templateCss(template: PptxTemplate, theme: string): string {
 	let css = STYLE.replace(/<\/?style>/g, "").trim();
 	if (template.fontCss) css += `\n${template.fontCss}`;
 	css += `\n${t}{${vars.join(";")}}`;
+	css += scriptFontCss(template, t);
 	css += `\n${t} .astlide-tpl-art{position:absolute;inset:0;z-index:0;pointer-events:none}`;
 	css += `\n${t} .slide.astlide-tpl>.slide-content{position:relative;z-index:1}`;
 	// Inline code on whatever the layout's background is: a tint of the text color.

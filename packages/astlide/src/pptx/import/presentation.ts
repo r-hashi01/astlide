@@ -18,7 +18,7 @@ import { fontFromEot } from "../ooxml/eot";
 import { type Element, kid, kids, num, parseXml, path } from "../ooxml/xml";
 import { readZip } from "../ooxml/zip";
 import { backgroundCss } from "./fills";
-import { fontStack, safeFontName } from "./fonts";
+import { EA_SCRIPT_LANGS, type EaScript, fontStack, type ScriptFonts, safeFontName } from "./fonts";
 import { r2 } from "./html";
 import { MAX_EMBEDDED_FONTS, MAX_SLIDES, MIME, Package, REL } from "./package";
 import { renderTree } from "./shapes";
@@ -70,7 +70,15 @@ export interface SlideContext {
 	layout?: Element;
 	master?: Element;
 	colors: ColorContext;
-	fonts: { major?: string; minor?: string; majorEa?: string; minorEa?: string };
+	fonts: {
+		major?: string;
+		minor?: string;
+		majorEa?: string;
+		minorEa?: string;
+		/** The theme's heading / body fonts per East Asian script (`<a:font script="Jpan" …>`). */
+		majorScripts?: ScriptFonts;
+		minorScripts?: ScriptFonts;
+	};
 	masterStyles: { title?: Element; body?: Element; other?: Element };
 	defaultStyle?: Element;
 	/** px per EMU. */
@@ -230,6 +238,8 @@ export function contextFor(p: Presentation, part: string, slideNumber = 0): Slid
 			minor: safeFontName(path(fontScheme, "a:minorFont", "a:latin")?.attribs.typeface),
 			majorEa: safeFontName(path(fontScheme, "a:majorFont", "a:ea")?.attribs.typeface),
 			minorEa: safeFontName(path(fontScheme, "a:minorFont", "a:ea")?.attribs.typeface),
+			majorScripts: scriptFonts(path(fontScheme, "a:majorFont")),
+			minorScripts: scriptFonts(path(fontScheme, "a:minorFont")),
 		},
 		masterStyles: {
 			title: kid(txStyles, "p:titleStyle"),
@@ -242,6 +252,19 @@ export function contextFor(p: Presentation, part: string, slideNumber = 0): Slid
 		slideNumber,
 		ids: { n: 0 },
 	};
+}
+
+const EA_SCRIPTS = new Set<string>(EA_SCRIPT_LANGS.map(([s]) => s));
+
+/** @internal A theme font's East Asian script fonts (`<a:font script="Jpan" typeface="…"/>`), the first per script. */
+export function scriptFonts(font: Element | undefined): ScriptFonts {
+	const out: ScriptFonts = {};
+	for (const f of kids(font, "a:font")) {
+		const script = f.attribs.script ?? "";
+		const name = safeFontName(f.attribs.typeface);
+		if (EA_SCRIPTS.has(script) && name) out[script as EaScript] ??= name;
+	}
+	return out;
 }
 
 /** @internal A slide's (or layout's) shape tree. */

@@ -80,7 +80,7 @@ SOURCE_DATE_EPOCH=1767225600 bunx astlide export my-talk --pptx
 
 日本語を含むスライドを PPTX に書き出すときは、次の 2 点が自動で決まります。
 
-- **PowerPoint で表示するフォント**: テキストには東アジア言語用のフォントを設定します。CSS に CJK フォント（Noto Sans JP など）があれば、最初に指定されたものを使います。なければ Office に付属する游ゴシック（Yu Gothic）です。
+- **PowerPoint で表示するフォント**: テキストには東アジア言語用のフォントを設定します。[PowerPoint テンプレート](/ja/guides/templates/#日本語中国語韓国語のフォント)をテーマにしている場合は、デッキの `lang` に合わせてテンプレートが指定したフォントを使います。それ以外の場合は、CSS に CJK フォント（Noto Sans JP など）があれば最初に指定されたものを、なければ Office に付属する游ゴシック（Yu Gothic）を使います。
 - **改行の位置**: 文字の幅は日本語のフォントで測ります。CSS の CJK フォントが読み込まれていればそれを、なければ Google Fonts の Noto Sans JP を使います。そのため、折り返しの位置はブラウザでの表示とほぼ同じになります。
 
 ブラウザ、PDF、PPTX の見た目をそろえるには、`font` オプションで日本語の Web フォントを読み込み、[カスタムテーマ](/ja/guides/themes-and-plugins/#カスタムテーマ)のフォント指定に加えます。

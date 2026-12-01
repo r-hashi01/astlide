@@ -215,6 +215,18 @@ describe("deckConfigSchema", () => {
 		expect(deckConfigSchema.parse({}).theme).toBe("default");
 	});
 
+	// ── lang ──
+
+	it("accepts a BCP 47 language tag as lang", () => {
+		for (const lang of ["ja", "en", "zh-TW", "zh-Hant-HK", "fil"])
+			expect(deckConfigSchema.parse({ lang }).lang).toBe(lang);
+	});
+
+	it("rejects a lang that isn't a language tag", () => {
+		for (const lang of ["", "j", "ja_JP", 'ja"><x', "ja-"])
+			expect(deckConfigSchema.safeParse({ lang }).success).toBe(false);
+	});
+
 	// ── theme ──
 
 	describe("theme", () => {
