@@ -72,14 +72,23 @@ function fakeS3(objects: Map<string, Uint8Array>): S3Client {
 	} as unknown as S3Client;
 }
 
-/** A fake Cloud Storage client. */
-function fakeGcs(objects: Map<string, Uint8Array>): Storage {
+/**
+ * A fake Cloud Storage client. A missing object throws as version 8 does
+ * (a numeric `code`), or as version 9 does (a Gaxios error: `status`, and a
+ * string `code` or none).
+ */
+function fakeGcs(objects: Map<string, Uint8Array>, version: 8 | 9 = 8): Storage {
+	const notFound = () =>
+		Object.assign(
+			new Error("No such object"),
+			version === 8 ? { code: 404 } : { status: 404, code: undefined },
+		);
 	return {
 		bucket: () => ({
 			file: (name: string) => ({
 				async download() {
 					const data = objects.get(name);
-					if (!data) throw Object.assign(new Error("No such object"), { code: 404 });
+					if (!data) throw notFound();
 					return [Buffer.from(data)];
 				},
 				async save(data: Buffer) {
@@ -131,6 +140,15 @@ const cases: [string, (objects: Map<string, Uint8Array>) => TemplateStore][] = [
 				bucket: "bucket",
 				prefix: "astlide/templates",
 				storage: fakeGcs(o),
+			}),
+	],
+	[
+		"Cloud Storage 9",
+		(o) =>
+			createGcsTemplateStore({
+				bucket: "bucket",
+				prefix: "astlide/templates",
+				storage: fakeGcs(o, 9),
 			}),
 	],
 	[
