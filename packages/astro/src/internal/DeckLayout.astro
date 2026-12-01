@@ -185,6 +185,29 @@ const runtimeConfig = JSON.stringify({
     <script>
       import { navigate } from 'astro:transitions/client';
       window.__astlide_navigate = navigate;
+
+      // In a frame (<astlide-deck>), Chromium 159 crashes the page's renderer
+      // when a View Transition starts while an animation is running in the
+      // framed document — e.g. moving on during the slide's fade-in or a
+      // step's CSS transition. Pause those animations just before the
+      // transition captures the old slide, and resume the ones that survive
+      // the swap (persisted elements).
+      if (window.self !== window.top) {
+        const paused: Animation[] = [];
+        document.addEventListener('astro:after-preparation', () => {
+          for (const a of document.getAnimations()) {
+            if (a.playState !== 'running') continue;
+            a.pause();
+            paused.push(a);
+          }
+        });
+        document.addEventListener('astro:after-swap', () => {
+          for (const a of paused.splice(0)) {
+            const target = (a.effect as KeyframeEffect | null)?.target;
+            if (target?.isConnected) a.play();
+          }
+        });
+      }
     </script>
 
     <!-- Module script: camera bubble + recording (state survives navigations). -->

@@ -621,7 +621,7 @@ export class StyleSheets {
 			for (const x of prop.startsWith("--")
 				? [{ prop: decl.prop, value, important: false }]
 				: declare(prop, value)) {
-				declarations.push({ ...x, important: decl.important });
+				declarations.push({ ...x, important: decl.important ?? false });
 			}
 		}
 		if (declarations.length === 0) return;
