@@ -42,12 +42,22 @@ export const normalizePrefix = (prefix: string | undefined) => {
 	return trimmed ? `${trimmed}/` : "";
 };
 
-/** An error's HTTP status, as the SDKs report it. */
+/**
+ * An error's HTTP status, as the SDKs report it: AWS (`$metadata`), Azure
+ * (`statusCode`), Cloud Storage 9 (a Gaxios error's `status`) and 7–8
+ * (a numeric `code`).
+ */
 export const statusOf = (e: unknown): number | undefined => {
-	const err = e as { $metadata?: { httpStatusCode?: number }; code?: unknown; statusCode?: number };
+	const err = e as {
+		$metadata?: { httpStatusCode?: number };
+		code?: unknown;
+		statusCode?: number;
+		status?: unknown;
+	};
 	return (
 		err.$metadata?.httpStatusCode ??
 		err.statusCode ??
+		(typeof err.status === "number" ? err.status : undefined) ??
 		(typeof err.code === "number" ? err.code : undefined)
 	);
 };
