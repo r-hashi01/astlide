@@ -1,5 +1,13 @@
 # create-astlide
 
+## 0.3.2
+
+### Patch Changes
+
+- [#502](https://github.com/r-hashi01/astlide/pull/502) [`8b645e3`](https://github.com/r-hashi01/astlide/commit/8b645e34adac8ca128ed9bb2f2450faf26d7ac93) Thanks [@r-hashi01](https://github.com/r-hashi01)! - The example deck's cover and end slides no longer set their own background and text color, so a theme's look shows on them. With a PowerPoint template theme, that is its Title Slide artwork.
+
+- [#492](https://github.com/r-hashi01/astlide/pull/492) [`9c96f83`](https://github.com/r-hashi01/astlide/commit/9c96f83509820fcd9ff3e9808b3743e1278b9786) Thanks [@r-hashi01](https://github.com/r-hashi01)! - After scaffolding, point to GitHub Discussions for questions and feedback.
+
 ## 0.3.1
 
 ### Patch Changes
