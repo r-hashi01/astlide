@@ -70,7 +70,7 @@ The export build always includes speaker notes, whatever the [`notes` option](/g
 | `--out-dir <dir>` | Folder for the exports, relative to where you run the command. Default: `exports/` in the project |
 | `-o, --output <path>` | Exact output path, relative to where you run the command. Only for one deck in one format. For PNG this is a folder |
 | `--no-build` | Skip the build and reuse the last export build. Without one, `dist/` is used, which has speaker notes only if it was built with `notes: "public"` |
-| `--base-url <url>` | PDF / PNG: render from a dev or preview server you already run. Include the `base`, for example `http://localhost:4321/my-repo` |
+| `--base-url <url>` | In an Astro project, PDF / PNG only: render from a dev or preview server you already run. Include the `base`, for example `http://localhost:4321/my-repo`. Outside one (a [Next.js](/frameworks/next/) or [Nuxt](/frameworks/nuxt/) site), every format, PPTX included, comes from the site at this URL. Run its production server: PPTX can't be exported from a dev server |
 | `--width` / `--height` | PDF / PNG: slide size in pixels. Default: 1920×1080 |
 | `--cwd <dir>` | Project root, when you run the command from outside the project |
 

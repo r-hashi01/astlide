@@ -70,7 +70,7 @@ SOURCE_DATE_EPOCH=1767225600 bunx astlide export my-talk --pptx
 | `--out-dir <dir>` | 書き出し先のフォルダー。相対パスはコマンドを実行したフォルダーから数えます。デフォルトはプロジェクトの `exports/` |
 | `-o, --output <path>` | 出力先のパスを直接指定する。相対パスはコマンドを実行したフォルダーから数えます。デッキ 1 つ・形式 1 つのときだけ使えます。PNG ではフォルダーを指定します |
 | `--no-build` | ビルドを省き、前回の書き出し用ビルドを使う。それがなければ `dist/` を使います。この場合、発表者ノートが入るのは `notes: "public"` でビルドしたときだけです |
-| `--base-url <url>` | PDF / PNG のみ。起動中の開発サーバーやプレビューサーバーから描画する。`base` まで含めて指定します（例: `http://localhost:4321/my-repo`） |
+| `--base-url <url>` | Astro のプロジェクトでは PDF / PNG のみ。起動中の開発サーバーやプレビューサーバーから描画する。`base` まで含めて指定します（例: `http://localhost:4321/my-repo`）。Astro のプロジェクトの外（[Next.js](/ja/frameworks/next/) や [Nuxt](/ja/frameworks/nuxt/) のサイト）では、PPTX も含めてすべての形式をこの URL のサイトから書き出します。PPTX は開発サーバーからは正しく書き出せないので、本番サーバーを起動してください |
 | `--width` / `--height` | PDF / PNG のみ。スライドのサイズ（px）。デフォルトは 1920×1080 |
 | `--cwd <dir>` | プロジェクトのルート。プロジェクトの外でコマンドを実行するときに指定します |
 
