@@ -20,7 +20,7 @@ ARG BUN_VERSION=1.4.0
 FROM oven/bun:${BUN_VERSION}-debian AS bun
 
 # Pinned to a patched Node release (Dependabot keeps it current).
-FROM node:26.13.1-bookworm-slim@sha256:5df79989ed685e09f0a98019db4cebfb22fb9df1a53c0161664a011f7ff6b0f1
+FROM node:26.14.0-bookworm-slim@sha256:c54438ba7af5c051f986abcbd084d07111a0c442343f3c27941806a4dddcb57c
 
 COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
 
