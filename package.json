@@ -30,18 +30,18 @@
 	},
 	"devDependencies": {
 		"@astrojs/language-server": "^2.17.3",
-		"@biomejs/biome": "^2.6.9",
+		"@biomejs/biome": "^2.6.10",
 		"@changesets/changelog-github": "^1.0.1",
-		"@changesets/cli": "^3.0.3",
+		"@changesets/cli": "^3.1.0",
 		"jszip": "3.10.2",
-		"playwright": "^1.65.1",
+		"playwright": "^1.65.2",
 		"pptxgenjs": "^4.0.1",
-		"sharp": "^0.35.5",
+		"sharp": "^0.35.6",
 		"typescript": "^7.0.2",
 		"vitest": "^5.1.2",
 		"zod": "^4.6.7"
 	},
 	"dependencies": {
-		"astro": "^7.4.13"
+		"astro": "^7.4.14"
 	}
 }
